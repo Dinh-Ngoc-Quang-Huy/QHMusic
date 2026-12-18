@@ -5,8 +5,8 @@
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 script=$here/nightly-version.sh
-APP_PATHS=$(grep -m1 '^  APP_PATHS:' "$here/../workflows/release.yml" | cut -d'"' -f2)
-[ -n "$APP_PATHS" ] || { echo "no APP_PATHS in release.yml"; exit 1; }
+APP_PATHS=$(grep -m1 '^  APP_PATHS:' "$here/../release.upstream.yml" | cut -d'"' -f2)
+[ -n "$APP_PATHS" ] || { echo "no APP_PATHS in release.upstream.yml"; exit 1; }
 export APP_PATHS
 fail=0
 repo=$(mktemp -d)
