@@ -347,7 +347,7 @@ mod tests {
     #[ignore]
     async fn shazam_live() {
         let path = std::env::var("YTM_RECOGNIZE_FILE").unwrap_or_else(|_| {
-            let list = std::env::var("APPDATA").unwrap() + r"\ytm-rs\data\downloads.json";
+            let list = std::env::var("APPDATA").unwrap() + r"\QHMusic\data\downloads.json";
             let v: serde_json::Value = serde_json::from_slice(&std::fs::read(list).unwrap()).unwrap();
             v.as_object().unwrap().values().next().unwrap()["path"].as_str().unwrap().to_owned()
         });

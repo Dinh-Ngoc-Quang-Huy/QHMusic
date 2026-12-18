@@ -49,7 +49,7 @@ pub fn image_url(path: &str) -> Option<String> {
     Some(format!("{}{path}", base()?))
 }
 
-/// The theme a link is to: `ytm-rs://theme/<id>`, or the theme's page on the site. Only
+/// The theme a link is to: `qhmusic://theme/<id>`, or the theme's page on the site. Only
 /// the id is taken, and only one that can be a theme's: where it's downloaded from is the
 /// app's to say, never the link's.
 pub fn theme_link(word: &str) -> Option<String> {
@@ -61,7 +61,7 @@ fn theme_link_at(word: &str, site: Option<&str>, base: Option<&str>) -> Option<S
     let (scheme, rest) = word.split_once("://")?;
     let rest = rest.split(['?', '#']).next().unwrap_or("");
     let (host, path) = rest.split_once('/')?;
-    let id = if scheme.eq_ignore_ascii_case("ytm-rs") {
+    let id = if scheme.eq_ignore_ascii_case("qhmusic") || scheme.eq_ignore_ascii_case("ytm-rs") {
         host.eq_ignore_ascii_case("theme").then_some(path)?
     } else {
         // The site itself, or the copy of it in use.
@@ -166,7 +166,7 @@ pub async fn top() -> Result<Vec<Card>, FetchError> {
 async fn get(url: &str, wait: Duration, max: usize) -> Result<String, FetchError> {
     let fetch = async {
         let client = crate::proxy::apply(reqwest::Client::builder())
-            .user_agent(concat!("ytm-rs/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("QHMusic/", env!("CARGO_PKG_VERSION")))
             .connect_timeout(Duration::from_secs(10))
             .timeout(wait)
             .redirect(reqwest::redirect::Policy::none())
@@ -206,11 +206,11 @@ mod tests {
     #[test]
     fn links_to_a_theme() {
         for (link, id) in [
-            ("ytm-rs://theme/midnight-drive", "midnight-drive"),
-            ("ytm-rs://theme/midnight-drive/", "midnight-drive"),
+            ("qhmusic://theme/midnight-drive", "midnight-drive"),
+            ("qhmusic://theme/midnight-drive/", "midnight-drive"),
             ("YTM-RS://Theme/abc", "abc"),
-            ("\"ytm-rs://theme/a1b\"", "a1b"),
-            ("ytm-rs://theme/midnight-drive?from=site#top", "midnight-drive"),
+            ("\"qhmusic://theme/a1b\"", "a1b"),
+            ("qhmusic://theme/midnight-drive?from=site#top", "midnight-drive"),
             ("https://themes.example/theme/midnight-drive", "midnight-drive"),
             ("https://themes.example/theme/midnight-drive/", "midnight-drive"),
             ("HTTPS://Themes.Example/theme/midnight-drive?ref=x&y=1#comments", "midnight-drive"),
@@ -220,15 +220,15 @@ mod tests {
             assert_eq!(theme_link_at(link, Some(TEST_SITE), Some(LOCAL)).as_deref(), Some(id), "{link}");
         }
         let longest = "a".repeat(40);
-        assert_eq!(theme_link_at(&format!("ytm-rs://theme/{longest}"), Some(TEST_SITE), Some(TEST_SITE)), Some(longest));
+        assert_eq!(theme_link_at(&format!("qhmusic://theme/{longest}"), Some(TEST_SITE), Some(TEST_SITE)), Some(longest));
     }
 
     #[test]
     fn without_an_address_only_the_apps_own_link_is_a_themes() {
-        for link in ["ytm-rs://theme/midnight-drive", "YTM-RS://Theme/midnight-drive/", "ytm-rs://theme/midnight-drive?from=site#top"] {
+        for link in ["qhmusic://theme/midnight-drive", "YTM-RS://Theme/midnight-drive/", "qhmusic://theme/midnight-drive?from=site#top"] {
             assert_eq!(theme_link_at(link, None, None).as_deref(), Some("midnight-drive"), "{link}");
         }
-        for link in ["https://themes.example/theme/midnight-drive", "http://localhost:8787/theme/midnight-drive", "https:///theme/midnight-drive", "://theme/midnight-drive", "ytm-rs://theme/.."] {
+        for link in ["https://themes.example/theme/midnight-drive", "http://localhost:8787/theme/midnight-drive", "https:///theme/midnight-drive", "://theme/midnight-drive", "qhmusic://theme/.."] {
             assert_eq!(theme_link_at(link, None, None), None, "{link}");
         }
         // A copy in use is one, with or without the site's own.
@@ -239,31 +239,31 @@ mod tests {
 
     #[test]
     fn links_that_are_not() {
-        let too_long = format!("ytm-rs://theme/{}", "a".repeat(41));
+        let too_long = format!("qhmusic://theme/{}", "a".repeat(41));
         for link in [
             "",
             "midnight-drive",
-            "ytm-rs://theme",
-            "ytm-rs://theme/",
-            "ytm-rs://theme/..",
-            "ytm-rs://theme/../midnight-drive",
-            "ytm-rs://theme/..%2Fmidnight-drive",
-            "ytm-rs://theme/Midnight-Drive",
-            "ytm-rs://theme/ab",
+            "qhmusic://theme",
+            "qhmusic://theme/",
+            "qhmusic://theme/..",
+            "qhmusic://theme/../midnight-drive",
+            "qhmusic://theme/..%2Fmidnight-drive",
+            "qhmusic://theme/Midnight-Drive",
+            "qhmusic://theme/ab",
             too_long.as_str(),
-            "ytm-rs://theme/-abc",
-            "ytm-rs://theme/abc-",
-            "ytm-rs://theme/a_b_c",
-            "ytm-rs://theme/a.b.c",
-            "ytm-rs://theme/con",
-            "ytm-rs://theme/midnight-drive/download",
-            "ytm-rs://theme//midnight-drive",
-            "ytm-rs://theme/midnight-drive//",
-            "ytm-rs://theme/a\\b",
-            "ytm-rs://themes/midnight-drive",
-            "ytm-rs://show",
-            "ytm-rs://jam/ABC234",
-            "ytm-rs://room/ABC234",
+            "qhmusic://theme/-abc",
+            "qhmusic://theme/abc-",
+            "qhmusic://theme/a_b_c",
+            "qhmusic://theme/a.b.c",
+            "qhmusic://theme/con",
+            "qhmusic://theme/midnight-drive/download",
+            "qhmusic://theme//midnight-drive",
+            "qhmusic://theme/midnight-drive//",
+            "qhmusic://theme/a\\b",
+            "qhmusic://themes/midnight-drive",
+            "qhmusic://show",
+            "qhmusic://jam/ABC234",
+            "qhmusic://room/ABC234",
             // Only the theme's own page, and only on the site.
             "https://themes.example/",
             "https://themes.example/theme/",
@@ -291,7 +291,7 @@ mod tests {
         assert_eq!(base_from(None, Some("https://themes.example/")).as_deref(), site);
         assert_eq!(base_from(Some("http://localhost:8787/"), site).as_deref(), Some("http://localhost:8787"));
         assert_eq!(base_from(Some(" https://staging.example "), site).as_deref(), Some("https://staging.example"));
-        for bad in ["", "localhost:8787", "file:///c:/themes", "ytm-rs://theme"] {
+        for bad in ["", "localhost:8787", "file:///c:/themes", "qhmusic://theme"] {
             assert_eq!(base_from(Some(bad), site).as_deref(), site, "{bad}");
         }
     }
@@ -299,7 +299,7 @@ mod tests {
     #[test]
     fn there_is_no_address_until_the_site_has_one_or_one_is_set() {
         assert_eq!(base_from(None, None), None);
-        for bad in ["", "localhost:8787", "file:///c:/themes", "ytm-rs://theme"] {
+        for bad in ["", "localhost:8787", "file:///c:/themes", "qhmusic://theme"] {
             assert_eq!(base_from(Some(bad), None), None, "{bad}");
         }
         assert_eq!(base_from(Some("http://localhost:8787/"), None).as_deref(), Some("http://localhost:8787"));

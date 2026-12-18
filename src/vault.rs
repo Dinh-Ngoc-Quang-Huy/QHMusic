@@ -10,13 +10,13 @@
 
 use std::path::Path;
 
-const SERVICE: &str = "ytm-rs";
+const SERVICE: &str = "QHMusic";
 
 /// The credential names for `name`, scoped to the data folder when it isn't the
 /// default one (`YTM_DATA_DIR` dev profiles, tests), so those never share or touch
 /// the real sign-ins.
 fn key(name: &str, data_dir: &Path) -> String {
-    let default = directories::ProjectDirs::from("", "", "ytm-rs").map(|d| d.data_dir().to_path_buf());
+    let default = directories::ProjectDirs::from("", "", "QHMusic").map(|d| d.data_dir().to_path_buf());
     if default.as_deref() == Some(data_dir) {
         name.to_owned()
     } else {
@@ -295,7 +295,7 @@ pub fn delete(name: &str, data_dir: &Path) {
 mod tests {
     #[test]
     fn round_trip_across_chunks() {
-        let key = &format!("ytm-rs vault test {}", std::process::id());
+        let key = &format!("QHMusic vault test {}", std::process::id());
         for len in [0, 10, 2560, 2561, 6000, 100] {
             let secret: Vec<u8> = (0..len).map(|i| (i % 251) as u8).collect();
             super::store::set(key, &secret).unwrap();
@@ -360,7 +360,7 @@ mod stress {
             .map(|t| {
                 std::thread::spawn(move || {
                     for round in 0..15 {
-                        let key = format!("ytm-rs stress {pid} {t}");
+                        let key = format!("QHMusic stress {pid} {t}");
                         super::store::set(&key, &vec![7u8; 6000]).unwrap();
                         super::store::set(&key, &[7u8; 100]).unwrap();
                         assert_eq!(super::store::get(&key).unwrap().unwrap().len(), 100, "round {round}");
@@ -465,7 +465,7 @@ mod unix_tests {
             eprintln!("YTM_TEST_KEYRING not set: skipped");
             return;
         }
-        let key = &format!("ytm-rs vault parts test {}", std::process::id());
+        let key = &format!("QHMusic vault parts test {}", std::process::id());
         let old: Vec<u8> = (0..2660).map(|i| (i % 251) as u8).collect();
         let (first, second) = old.split_at(2560);
         let part = |i| super::store::tests_entry(key, i);

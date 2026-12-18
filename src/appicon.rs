@@ -117,14 +117,10 @@ impl Variant {
     /// so the artwork is shrunk to match the icons around it.
     pub fn icon_data(&self) -> Option<egui::IconData> {
         let img = self.rgba(ICON_CANVAS)?;
-        let img = if cfg!(target_os = "macos") { inset(&img, self.dock_body()) } else { img };
+        let img = if cfg!(target_os = "macos") { inset(&img, DOCK_BODY) } else { img };
         Some(egui::IconData { width: img.width(), height: img.height(), rgba: img.into_raw() })
     }
 
-    /// Side, in px of the 256 px canvas, of the square the artwork is shrunk to for the Dock.
-    fn dock_body(&self) -> u32 {
-        if self.id == CLASSIC { CLASSIC_BODY } else { DOCK_BODY }
-    }
 }
 
 const ICON_CANVAS: u32 = 256;
@@ -133,9 +129,6 @@ const PNG: &[u8] = b"\x89PNG\r\n\x1a\n";
 /// Apple's icon grid puts the body at about 80% of the canvas (824 of 1024 px); the other icons
 /// are full-bleed squares, so they shrink to this.
 const DOCK_BODY: u32 = 208;
-/// The classic logo is already padded inside its canvas and wider than tall (about 242 px of 256
-/// wide), so it shrinks by 0.85 to land at the same visible width as the others.
-const CLASSIC_BODY: u32 = 218;
 
 /// `img` shrunk to `body` px square and centered on a transparent canvas of its own size.
 fn inset(img: &image::RgbaImage, body: u32) -> image::RgbaImage {
@@ -499,8 +492,8 @@ mod shortcuts {
             let (user, common) = (dir.join("user"), dir.join("common"));
             let (exe, icon) = (std::env::current_exe().unwrap(), dir.join("wave.ico"));
             std::fs::write(&icon, b"icon").unwrap();
-            let shared = common.join("ytm-rs").join("ytm-rs.lnk");
-            let own = user.join("ytm-rs").join("ytm-rs.lnk");
+            let shared = common.join("QHMusic").join("QHMusic.lnk");
+            let own = user.join("QHMusic").join("QHMusic.lnk");
             make_link(&shared, &exe);
 
             let mut changed = Vec::new();
@@ -529,8 +522,8 @@ mod shortcuts {
             let other = dir.join("other.ico");
             std::fs::write(&icon, b"icon").unwrap();
             std::fs::write(&other, b"not this exe").unwrap();
-            let own = user.join("ytm-rs").join("ytm-rs.lnk");
-            make_link(&common.join("ytm-rs").join("ytm-rs.lnk"), &exe);
+            let own = user.join("QHMusic").join("QHMusic.lnk");
+            make_link(&common.join("QHMusic").join("QHMusic.lnk"), &exe);
             make_link(&own, &other);
 
             let mut changed = Vec::new();
@@ -605,11 +598,11 @@ mod desktop {
 
     use super::Variant;
 
-    const FILE: &str = "ytm-rs.desktop";
+    const FILE: &str = "QHMusic.desktop";
     /// The icon the entry comes with: the theme's ytm-rs, the classic one.
-    const CLASSIC_ICON: &str = "ytm-rs";
+    const CLASSIC_ICON: &str = "QHMusic";
     /// Marks a copy of the system's entry as ours, so Classic removes it again.
-    const COPY: &str = "X-ytm-rs-Icon-Copy=true";
+    const COPY: &str = "X-QHMusic-Icon-Copy=true";
 
     /// How many entries were changed (0 or 1).
     pub fn sync(v: &Variant, data_dir: &Path) -> anyhow::Result<usize> {
@@ -624,7 +617,7 @@ mod desktop {
         let apps = data_home.join("applications");
         let changed = sync_at(icon.as_deref(), &apps, &system, &std::env::current_exe()?)?;
         if changed {
-            // GLib finds the `ytm-rs://` handler in the MIME cache of the entry's own
+            // GLib finds the `qhmusic://` handler in the MIME cache of the entry's own
             // folder, and a copy here hides the system's entry along with its cache line.
             let _ = std::process::Command::new("update-desktop-database").arg("-q").arg(&apps).status();
         }
@@ -745,7 +738,7 @@ mod desktop {
     mod tests {
         use super::*;
 
-        const ENTRY: &str = "[Desktop Entry]\nType=Application\nName=YT Music\nExec=EXE\nIcon=ytm-rs\nStartupWMClass=ytm-rs\nMimeType=x-scheme-handler/ytm-rs;\n\n[Desktop Action x]\nIcon=other\n";
+        const ENTRY: &str = "[Desktop Entry]\nType=Application\nName=YT Music\nExec=EXE\nIcon=QHMusic\nStartupWMClass=QHMusic\nMimeType=x-scheme-handler/QHMusic;\n\n[Desktop Action x]\nIcon=other\n";
 
         fn scratch(name: &str) -> PathBuf {
             let dir = std::env::temp_dir().join(format!("ytm-desktop-{name}-{}", std::process::id()));
@@ -768,7 +761,7 @@ mod desktop {
             assert_eq!(icon_line(&f), "Icon=/d/icons/wave.png");
             assert!(is_copy(&f) && f.ends_with("[Desktop Action x]\nIcon=other\n"));
             // Back again: as it was.
-            assert_eq!(with_icon(&f, "ytm-rs", false), ENTRY);
+            assert_eq!(with_icon(&f, "QHMusic", false), ENTRY);
             assert_eq!(icon_line(&with_icon("[Desktop Entry]\nName=x\n", "a.png", false)), "Icon=a.png");
         }
 
@@ -812,7 +805,7 @@ mod desktop {
         fn another_copy_of_the_apps_entry_is_left_alone() {
             let dir = scratch("other");
             let (user, system, exe) = (dir.join("user"), dir.join("system"), std::env::current_exe().unwrap());
-            let other = dir.join("ytm-rs");
+            let other = dir.join("QHMusic");
             std::fs::write(&other, b"not this exe").unwrap();
             for d in [&user, &system] {
                 std::fs::create_dir_all(d).unwrap();
@@ -924,7 +917,7 @@ mod tests {
 
     #[test]
     fn classic_and_the_others_are_about_as_wide_in_the_dock() {
-        let width = |id| visible_width(&inset(&get(id).rgba(256).unwrap(), get(id).dock_body()));
+        let width = |id| visible_width(&inset(&get(id).rgba(256).unwrap(), DOCK_BODY));
         let (classic, official) = (width(CLASSIC), width("official"));
         assert!(classic.abs_diff(official) <= 8, "classic {classic}, official {official}");
     }
@@ -932,7 +925,7 @@ mod tests {
     const MACOS_ICON: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/assets/icon/icon-macos.png");
 
     fn macos_icon() -> image::RgbaImage {
-        inset(&get(CLASSIC).rgba(ICON_CANVAS).unwrap(), CLASSIC_BODY)
+        inset(&get(CLASSIC).rgba(ICON_CANVAS).unwrap(), DOCK_BODY)
     }
 
     /// The app bundle's icon (macos/bundle.sh) is the classic icon shrunk for the Dock, drawn

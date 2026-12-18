@@ -10,7 +10,7 @@ use std::path::PathBuf;
 use super::App;
 
 /// What a settings file says it is.
-const APP: &str = "ytm-rs settings";
+const APP: &str = "QHMusic settings";
 const VERSION: u32 = 1;
 /// No file of preferences comes close; a bigger one isn't read.
 pub const MAX_BYTES: u64 = 1 << 20;
@@ -141,7 +141,7 @@ impl App {
     pub(super) fn pick_settings_export(&self, ctx: &egui::Context) {
         let (slot, ctx) = (self.settings_file.clone(), ctx.clone());
         std::thread::spawn(move || {
-            let dialog = rfd::FileDialog::new().set_title(crate::tr!("settings-export-settings-title")).set_file_name("ytm-rs settings.json").add_filter("JSON", &["json"]);
+            let dialog = rfd::FileDialog::new().set_title(crate::tr!("settings-export-settings-title")).set_file_name("QHMusic settings.json").add_filter("JSON", &["json"]);
             if let Some(path) = super::picking(|| dialog.save_file()) {
                 *slot.lock().unwrap() = Some(Picked::Export(path));
                 ctx.request_repaint();
@@ -200,7 +200,7 @@ impl App {
 /// have saved fails the whole file.
 pub fn parse(text: &str) -> Result<BTreeMap<String, String>, Bad> {
     let file: File = serde_json::from_str(text.trim_start_matches('\u{feff}')).map_err(|_| Bad::NotSettings)?;
-    if file.app != APP {
+    if file.app != APP && file.app != "ytm-rs settings" {
         return Err(Bad::NotSettings);
     }
     if file.version > VERSION {
@@ -252,7 +252,7 @@ mod tests {
 
     #[test]
     fn no_key_outside_the_preferences_is_ever_imported() {
-        let text = r#"{"app":"ytm-rs settings","version":1,"settings":{"theme":"midnight","account_cache":"x","session":"y","volume":"1.0","lastfm_session":"z"}}"#;
+        let text = r#"{"app":"QHMusic settings","version":1,"settings":{"theme":"midnight","account_cache":"x","session":"y","volume":"1.0","lastfm_session":"z"}}"#;
         assert_eq!(parse(text).unwrap(), BTreeMap::from([("theme".to_owned(), "midnight".to_owned())]));
         let never = [
             "account_cache", "session", "window", "egui", "download_dir", "output_device", "output_device_name", "autostart", "jam_name",
@@ -270,10 +270,10 @@ mod tests {
         assert_eq!(parse("not json {"), Err(Bad::NotSettings));
         assert_eq!(parse(r#"{"theme":"midnight"}"#), Err(Bad::NotSettings));
         assert_eq!(parse(r#"{"app":"other","version":1,"settings":{"theme":"x"}}"#), Err(Bad::NotSettings));
-        assert_eq!(parse(r#"{"app":"ytm-rs settings","version":1,"settings":{"theme":1}}"#), Err(Bad::NotSettings));
-        assert_eq!(parse(r#"{"app":"ytm-rs settings","version":1,"settings":[]}"#), Err(Bad::NotSettings));
-        assert_eq!(parse(r#"{"app":"ytm-rs settings","version":2,"settings":{"theme":"x"}}"#), Err(Bad::Newer));
-        assert_eq!(parse(r#"{"app":"ytm-rs settings","version":1,"settings":{"session":"x"}}"#), Err(Bad::Empty));
+        assert_eq!(parse(r#"{"app":"QHMusic settings","version":1,"settings":{"theme":1}}"#), Err(Bad::NotSettings));
+        assert_eq!(parse(r#"{"app":"QHMusic settings","version":1,"settings":[]}"#), Err(Bad::NotSettings));
+        assert_eq!(parse(r#"{"app":"QHMusic settings","version":2,"settings":{"theme":"x"}}"#), Err(Bad::Newer));
+        assert_eq!(parse(r#"{"app":"QHMusic settings","version":1,"settings":{"session":"x"}}"#), Err(Bad::Empty));
         // A value the app wouldn't have saved fails the file, and names the setting.
         let with = |k: &str, v: &str| {
             let settings = serde_json::json!({ "theme": "x", k: v });
@@ -306,7 +306,7 @@ mod tests {
             assert!(with(k, v).is_ok(), "{k}");
         }
         // Saved by an editor with a byte-order mark, it still reads.
-        assert!(parse("\u{feff}{\"app\":\"ytm-rs settings\",\"version\":1,\"settings\":{\"theme\":\"x\"}}").is_ok());
+        assert!(parse("\u{feff}{\"app\":\"QHMusic settings\",\"version\":1,\"settings\":{\"theme\":\"x\"}}").is_ok());
     }
 
     #[test]

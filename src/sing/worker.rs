@@ -138,7 +138,7 @@ impl Mdx {
         if ep == Ep::DirectMl {
             ort::util::preload_dylib(runtime.join("DirectML.dll")).map_err(|e| anyhow!("{e}")).context("load DirectML.dll")?;
         }
-        let env = ort::init_from(&lib).map_err(|e| anyhow!("load {}: {e}", lib.display()))?.with_name("ytm-rs-sing").build().map_err(|e| anyhow!("{e}"))?;
+        let env = ort::init_from(&lib).map_err(|e| anyhow!("load {}: {e}", lib.display()))?.with_name("QHMusic-sing").build().map_err(|e| anyhow!("{e}"))?;
         let e = |e: ort::Error<ort::session::builder::SessionBuilder>| anyhow!("{e}");
         let mut b = Session::builder(&env)
             .map_err(|e| anyhow!("{e}"))?

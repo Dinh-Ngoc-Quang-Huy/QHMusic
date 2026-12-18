@@ -223,7 +223,7 @@ fn redirects() -> reqwest::redirect::Policy {
 fn build_for(n: u32) -> reqwest::Client {
     let b = match (n, active().resolve()) {
         (1.., Some(mut p)) => {
-            let _ = p.set_username(&format!("ytm-rs-{n}"));
+            let _ = p.set_username(&format!("QHMusic-{n}"));
             let _ = p.set_password(Some("x"));
             reqwest::Proxy::all(p.as_str()).map_or_else(|_| apply(reqwest::Client::builder()), |p| reqwest::Client::builder().proxy(p))
         }
@@ -491,7 +491,7 @@ async fn socks5(s: &mut TcpStream, p: &url::Url, host: &str, port: u16) -> anyho
             s.read_exact(&mut reply).await?;
             anyhow::ensure!(reply[1] == 0, "the SOCKS proxy rejected the username or password");
         }
-        _ => anyhow::bail!("the SOCKS proxy wants a sign-in ytm-rs doesn't support"),
+        _ => anyhow::bail!("the SOCKS proxy wants a sign-in QHMusic doesn't support"),
     }
     s.write_all(&socks5_connect(host, port)).await?;
     let mut head = [0u8; 4];

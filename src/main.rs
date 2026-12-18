@@ -168,8 +168,8 @@ fn main() -> eframe::Result {
     let background = std::env::var_os("YTM_BACKGROUND").is_some();
     ui::init_titlebar(&data_dir());
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title("YT Music")
-        .with_app_id("ytm-rs")
+        .with_title("QHMusic")
+        .with_app_id("QHMusic")
         .with_inner_size(DEFAULT_SIZE)
         .with_min_inner_size(MIN_SIZE)
         // Windows, and Linux where the desktop draws none: the app draws its own title
@@ -222,7 +222,7 @@ fn main() -> eframe::Result {
     // `swap_buffers` an hour in) isn't one at start-up and shouldn't switch renderers.
     let started = std::cell::Cell::new(false);
     let run = eframe::run_native(
-        "ytm-rs",
+        "QHMusic",
         options,
         Box::new(|cc| {
             started.set(true);
@@ -257,7 +257,7 @@ fn main() -> eframe::Result {
             theme::follow_system_scheme(wake);
             // Whether song notifications can show here (Windows: a Start menu entry).
             notify::look_up();
-            // Keep `ytm-rs:` links pointing at this copy; dev builds leave it alone
+            // Keep `qhmusic:` links pointing at this copy; dev builds leave it alone
             // (even with YTM_UPDATE_FORCE).
             if update::installed() && !cfg!(debug_assertions) {
                 deeplink::register_protocol();
@@ -448,7 +448,7 @@ fn log_file_path() -> Option<std::path::PathBuf> {
     if cfg!(debug_assertions) {
         return None;
     }
-    Some(data_dir().join("ytm-rs.log"))
+    Some(data_dir().join("QHMusic.log"))
 }
 
 #[cfg(windows)]
@@ -469,8 +469,8 @@ fn hwnd(_: &eframe::CreationContext) -> Option<*mut std::ffi::c_void> {
 /// next to the settings (overwritten each launch).
 fn init_logging() {
     let mut builder = env_logger::Builder::from_env(
-        // A test build can be made more talkative: YTM_DEFAULT_LOG=warn,ytm_rs=debug cargo build.
-        env_logger::Env::default().default_filter_or(option_env!("YTM_DEFAULT_LOG").unwrap_or("warn,ytm_rs=info")),
+        // A test build can be made more talkative: YTM_DEFAULT_LOG=warn,QHMusic=debug cargo build.
+        env_logger::Env::default().default_filter_or(option_env!("YTM_DEFAULT_LOG").unwrap_or("warn,QHMusic=info")),
     );
     if let Some(path) = log_file_path() {
         if let Some(dir) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
@@ -478,7 +478,7 @@ fn init_logging() {
         }
         // The last run's log too: reopening the app after a problem would otherwise wipe it.
         if std::env::var_os("YTM_LOG").is_none_or(|v| v.is_empty()) {
-            let _ = std::fs::rename(data_dir().join("ytm-rs.log"), data_dir().join("ytm-rs.prev.log"));
+            let _ = std::fs::rename(data_dir().join("QHMusic.log"), data_dir().join("QHMusic.prev.log"));
         }
         if let Ok(file) = std::fs::File::create(&path) {
             builder.target(env_logger::Target::Pipe(Box::new(file)));
@@ -649,7 +649,7 @@ pub fn data_dir() -> std::path::PathBuf {
     if let Some(dir) = update::portable_dir() {
         return dir.join("data");
     }
-    directories::ProjectDirs::from("", "", "ytm-rs").expect("no home directory").data_dir().to_path_buf()
+    directories::ProjectDirs::from("", "", "QHMusic").expect("no home directory").data_dir().to_path_buf()
 }
 
 #[cfg(test)]
@@ -686,8 +686,8 @@ mod tests {
     #[test]
     fn startup_error_description_includes_log_path_only_when_present() {
         assert_eq!(startup_error_description("OpenGL 2.0 required", None), "OpenGL 2.0 required");
-        let with_log = startup_error_description("OpenGL 2.0 required", Some(Path::new("/tmp/ytm-rs.log")));
+        let with_log = startup_error_description("OpenGL 2.0 required", Some(Path::new("/tmp/QHMusic.log")));
         assert!(with_log.contains("OpenGL 2.0 required"));
-        assert!(with_log.contains("/tmp/ytm-rs.log"));
+        assert!(with_log.contains("/tmp/QHMusic.log"));
     }
 }

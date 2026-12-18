@@ -8237,7 +8237,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "ytm-rs"
+name = "QHMusic"
 version = "0.4.2"
 dependencies = [
  "anyhow",

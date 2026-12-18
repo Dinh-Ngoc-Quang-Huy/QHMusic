@@ -16,6 +16,9 @@ fn main() {
             println!("cargo:rustc-link-arg=/EXPORT:RTSSHooksCompatibility,DATA");
         }
         winresource::WindowsResource::new()
+            .set("FileDescription", "QHMusic")
+            .set("ProductName", "QHMusic")
+            .set("OriginalFilename", "QHMusic.exe")
             .set_icon("assets/icon/icon.ico")
             .set_manifest(MANIFEST)
             .compile()

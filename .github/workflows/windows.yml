@@ -1,0 +1,19 @@
+name: Windows installer
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --release --locked
+      - name: Compile setup
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\QHMusic.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QHMusic-Windows-x64
+          path: installer/Output/QHMusic-setup-*.exe
+          if-no-files-found: error

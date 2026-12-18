@@ -180,20 +180,20 @@ mod tests {
 
     #[test]
     fn jams() {
-        assert_eq!(parse("ytm-rs://jam/ABC234"), Some(Link::Jam("ABC234".into())));
+        assert_eq!(parse("qhmusic://jam/ABC234"), Some(Link::Jam("ABC234".into())));
         assert_eq!(parse("https://grapedjuice.github.io/ytm-rs/jam/?c=abc234"), Some(Link::Jam("ABC234".into())));
     }
 
     #[test]
     fn themes() {
         let theme = |id: &str| Some(Link::Theme(id.into()));
-        assert_eq!(parse("ytm-rs://theme/midnight-drive"), theme("midnight-drive"));
+        assert_eq!(parse("qhmusic://theme/midnight-drive"), theme("midnight-drive"));
         assert_eq!(parse("try this one: <https://themes.example/theme/midnight-drive?ref=share>."), theme("midnight-drive"));
-        for other in ["ytm-rs://theme/Midnight", "ytm-rs://theme/../x", "ytm-rs://show", "ytm-rs://room/ABC234", "https://evil.example/theme/midnight-drive"] {
+        for other in ["qhmusic://theme/Midnight", "qhmusic://theme/../x", "qhmusic://show", "qhmusic://room/ABC234", "https://evil.example/theme/midnight-drive"] {
             assert_eq!(parse(other), None, "{other}");
         }
         // A jam's link is still a jam's.
-        assert_eq!(parse("ytm-rs://jam/ABC234"), Some(Link::Jam("ABC234".into())));
+        assert_eq!(parse("qhmusic://jam/ABC234"), Some(Link::Jam("ABC234".into())));
     }
 
     #[test]

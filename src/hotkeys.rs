@@ -371,7 +371,7 @@ mod tests {
 
     #[test]
     fn a_missing_file_gives_the_defaults() {
-        assert_eq!(Bindings::load(Path::new("no-such-folder-for-ytm-rs")), Bindings::default());
+        assert_eq!(Bindings::load(Path::new("no-such-folder-for-QHMusic")), Bindings::default());
     }
 
     #[test]

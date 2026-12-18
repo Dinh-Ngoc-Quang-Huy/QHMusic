@@ -911,7 +911,7 @@ impl Client {
             .get(LRCLIB_SEARCH)
             .query(&params)
             // LRCLib asks clients to say who they are.
-            .header(reqwest::header::USER_AGENT, concat!("ytm-rs/", env!("CARGO_PKG_VERSION"), " (https://github.com/grapedjuice/ytm-rs)"))
+            .header(reqwest::header::USER_AGENT, concat!("QHMusic/", env!("CARGO_PKG_VERSION"), " (https://github.com/Dinh-Ngoc-Quang-Huy/QHMusic)"))
             .timeout(Duration::from_secs(10))
             .send()
             .await?
@@ -961,7 +961,7 @@ impl Client {
     }
 }
 
-const USER_AGENT: &str = concat!("ytm-rs/", env!("CARGO_PKG_VERSION"), " (+https://github.com/grapedjuice/ytm-rs)");
+const USER_AGENT: &str = concat!("QHMusic/", env!("CARGO_PKG_VERSION"), " (+https://github.com/Dinh-Ngoc-Quang-Huy/QHMusic)");
 
 /// The stream request's form, without its token.
 fn stream_form<'a>(q: &Query) -> Vec<(&'a str, String)> {
